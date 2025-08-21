@@ -13,3 +13,18 @@ cv-corpus-*/
 __pycache__/
 *.pyc
 *.pt
+
+# --- Thesis Project Specific Ignores ---
+
+# Ignore large downloaded model files
+/checkpoints/
+
+# Ignore the Python virtual environment in the Backend
+/Backend/venv/
+
+# Ignore all generated log files
+/Backend/logs/
+
+# Ignore temporary files created during processing
+/Backend/temp_video_processing_requests/
+/Backend/services/wav2lip/temp/
