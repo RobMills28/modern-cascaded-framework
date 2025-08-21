@@ -115,51 +115,80 @@ class VideoProcessor:
     # REPLACE the old apply_lip_sync method in VideoProcessor class with this one.
     def apply_lip_sync(self, original_video_path: Path, translated_audio_path: Path, lip_synced_video_output_path: Path) -> bool:
         """
-        Calls the MuseTalk API to perform lip-sync.
-        Returns True on success, False on failure.
+        Calls Wav2Lip locally using a robust subprocess call with enhanced logging and error capture.
+        This is the definitive debugging approach.
         """
         request_id_short = lip_synced_video_output_path.stem.split('_')[0]
-        musetalk_url = f"{MUSETALK_API_URL}/lipsync-video/"
-        logger.info(f"[{request_id_short}] Calling MuseTalk API for lip sync at: {musetalk_url}")
+        logger.info(f"[{request_id_short}] Applying lip sync locally using Wav2Lip.")
 
         try:
-            converted_video_path = original_video_path.with_suffix('.mp4')
-            self._convert_to_mp4(original_video_path, converted_video_path)
+            # --- Define Correct, Robust Paths ---
+            # This robustly finds the project root ('Expressive Translation')
+            project_root = Path(__file__).resolve().parent.parent.parent
+            
+            # Path to the directory containing the Wav2Lip scripts
+            wav2lip_dir = project_root / 'Backend' / 'services' / 'wav2lip'
+            
+            # Path to the inference script itself
+            inference_script = wav2lip_dir / 'inference.py'
+            
+            # Correct path to the main model checkpoint in the project root
+            checkpoint_path = project_root / 'checkpoints' / 'wav2lip_gan.pth'
 
-            with open(converted_video_path, "rb") as video_file, open(translated_audio_path, "rb") as audio_file:
-                files = {
-                    "video_file": video_file,
-                    "audio_file": audio_file,
-                }
-                data = {"bbox_shift": 0} # This can be parameterized later if needed
-
-                # Use a long timeout as lip-sync can be slow
-                response = requests.post(musetalk_url, files=files, data=data, timeout=7200) # 2-hour timeout
-
-            if response.status_code == 200:
-                # Save the returned video content directly to the output path
-                with open(lip_synced_video_output_path, "wb") as f_out:
-                    f_out.write(response.content)
-                
-                if lip_synced_video_output_path.exists() and lip_synced_video_output_path.stat().st_size > 1000:
-                    logger.info(f"[{request_id_short}] MuseTalk API call successful. Saved lip-synced video to {lip_synced_video_output_path.name}")
-                    return True
-                else:
-                    logger.error(f"[{request_id_short}] MuseTalk API returned success but output file is missing or empty.")
-                    return False
-            else:
-                # Log the error response from the MuseTalk API
-                error_detail = response.text[:500] # Get first 500 chars of error
-                logger.error(f"[{request_id_short}] MuseTalk API call failed with status {response.status_code}. Detail: {error_detail}")
+            # Get the path to the python executable from our active conda environment
+            conda_python_executable = shutil.which("python")
+            if not conda_python_executable:
+                logger.error("FATAL: Could not find the python executable. Is the 'speech_env' conda environment active?")
                 return False
 
-        except requests.exceptions.RequestException as e:
-            logger.error(f"[{request_id_short}] Failed to connect or communicate with MuseTalk API: {e}", exc_info=True)
+            # --- Build the Final, Correct Command ---
+            command = [
+                conda_python_executable,
+                str(inference_script),
+                '--checkpoint_path', str(checkpoint_path),
+                '--face', str(original_video_path),
+                '--audio', str(translated_audio_path),
+                '--outfile', str(lip_synced_video_output_path),
+            ]
+
+            logger.info(f"[{request_id_short}] Executing Wav2Lip command: {' '.join(command)}")
+            logger.debug(f"[{request_id_short}] Running from directory: {str(wav2lip_dir)}")
+
+            # --- Execute with Full Error Capture ---
+            # This runs the command from within the 'wav2lip' directory, which solves all import issues.
+            # It captures all output (stdout and stderr) for complete debugging.
+            result = subprocess.run(
+                command,
+                cwd=str(wav2lip_dir),
+                capture_output=True,
+                text=True,
+                timeout=1800  # 30 minute timeout
+            )
+
+            # --- Log All Output for Analysis ---
+            # This is the most important part for debugging.
+            if result.stdout:
+                logger.info(f"[{request_id_short}] Wav2Lip STDOUT:\n{result.stdout}")
+            if result.stderr:
+                # We log stderr as an ERROR to make it stand out.
+                logger.error(f"[{request_id_short}] Wav2Lip STDERR:\n{result.stderr}")
+
+            # --- Check the Result ---
+            if result.returncode == 0 and lip_synced_video_output_path.exists() and lip_synced_video_output_path.stat().st_size > 1000:
+                logger.info(f"[{request_id_short}] Wav2Lip process completed successfully.")
+                return True
+            else:
+                logger.error(f"[{request_id_short}] Wav2Lip process failed. Return Code: {result.returncode}")
+                logger.error(f"[{request_id_short}] Please check the STDERR log above for the detailed error message from the script.")
+                return False
+
+        except subprocess.TimeoutExpired:
+            logger.error(f"[{request_id_short}] Wav2Lip process timed out after 30 minutes.")
             return False
         except Exception as e:
-            logger.error(f"[{request_id_short}] An unexpected error occurred during the MuseTalk API call: {e}", exc_info=True)
+            logger.error(f"[{request_id_short}] A fatal exception occurred while trying to run the Wav2Lip subprocess: {e}", exc_info=True)
             return False
-
+            
     def combine_audio_video(self, final_audio_path: Path, original_video_path: Path, output_video_path: Path):
         request_id_short = output_video_path.stem.split('_')[0] 
         logger.info(f"[{request_id_short}] Combining audio '{final_audio_path.name}' with video from '{original_video_path.name}' into '{output_video_path.name}'")
