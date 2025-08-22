@@ -222,136 +222,86 @@ class VideoProcessor:
         request_id = str(uuid.uuid4())
         request_temp_dir = self.base_temp_dir / request_id
         request_temp_dir.mkdir(exist_ok=True)
-        phase_logger_str = f"[{request_id}]" 
-        logger.info(f"{phase_logger_str} VideoProcessing START. Target: {target_language}, Backend: {type(backend_instance).__name__}, LipSyncEnabled: {apply_lip_sync_enabled}, TempDir: {request_temp_dir}")
+        phase_logger_str = f"[{request_id}]"
+        logger.info(f"{phase_logger_str} VideoProcessing START. Target: {target_language}, LipSync: {apply_lip_sync_enabled}")
         
-        temp_paths_to_cleanup = [request_temp_dir] 
-        overall_start_time = time.time()
-        current_phase_for_error = "Initialization"
-
         try:
+            # --- Step 1: File Handling ---
+            # This part remains the same.
             current_phase_for_error = "Saving uploaded video"
             upload_start_time = time.time()
             original_video_filename = secure_filename(video_file_storage.filename)
-            temp_original_video_path = request_temp_dir / original_video_filename 
-            video_file_storage.save(str(temp_original_video_path)) 
-            temp_paths_to_cleanup.append(temp_original_video_path)
+            temp_original_video_path = request_temp_dir / original_video_filename
+            video_file_storage.save(str(temp_original_video_path))
             logger.info(f"{phase_logger_str} Saved uploaded video: {temp_original_video_path.name} ({(time.time()-upload_start_time):.2f}s)")
             
-            current_phase_for_error = "Extracting audio"
+            current_phase_for_error = "Extracting audio from original video"
             yield self._progress_event(10, current_phase_for_error)
-            audio_extract_start_time = time.time()
-            extracted_original_audio_path = self.extract_audio(temp_original_video_path, request_temp_dir) 
-            temp_paths_to_cleanup.append(extracted_original_audio_path)
-            logger.info(f"{phase_logger_str} Audio extracted ({(time.time()-audio_extract_start_time):.2f}s)")
-        
-            current_phase_for_error = "Processing original audio for ASR"
+            extracted_original_audio_path = self.extract_audio(temp_original_video_path, request_temp_dir)
+            audio_tensor = self.audio_processor.process_audio(str(extracted_original_audio_path))
+
+            # --- Step 2: Call the Backend to get Intelligently-Timed Audio ---
+            # The backend now handles the entire ASR -> Translate -> TTS -> Temporal Mapping workflow.
+            current_phase_for_error = "Translating and applying temporal mapping"
             yield self._progress_event(20, current_phase_for_error)
-            asr_process_start_time = time.time()
-            audio_tensor = self.audio_processor.process_audio(str(extracted_original_audio_path)) 
-            logger.info(f"{phase_logger_str} Original audio processed for ASR ({(time.time()-asr_process_start_time):.2f}s)")
-        
-            current_phase_for_error = f"Translating to {target_language} & preparing voice"
-            yield self._progress_event(30, current_phase_for_error)
-            translation_start_time = time.time()
             translation_result = backend_instance.translate_speech(
-                audio_tensor=audio_tensor, source_lang="eng", target_lang=target_language, original_video_path=temp_original_video_path
+                audio_tensor=audio_tensor, 
+                source_lang="eng", 
+                target_lang=target_language,
+                original_video_path=temp_original_video_path # Provide the video path for analysis
             )
-            final_translated_cloned_audio_tensor = translation_result["audio"]
+            final_retimed_audio_tensor = translation_result["audio"]
             source_text = translation_result["transcripts"]["source"]
             target_text = translation_result["transcripts"]["target"]
-            logger.info(f"{phase_logger_str} Backend translation/voice prep OK ({(time.time()-translation_start_time):.2f}s). Src: '{source_text[:50]}...', Tgt: '{target_text[:50]}...'")
 
-            path_for_final_audio = request_temp_dir / f"{request_id}_final_translated_audio.wav" 
-            self.save_audio_tensor(final_translated_cloned_audio_tensor, path_for_final_audio)
-            temp_paths_to_cleanup.append(path_for_final_audio)
-            logger.info(f"{phase_logger_str} Translated audio saved: {path_for_final_audio.name}")
+            path_for_final_audio = request_temp_dir / f"{request_id}_final_retimed_audio.wav"
+            self.save_audio_tensor(final_retimed_audio_tensor, path_for_final_audio)
 
-            # --- WATERMARKING CODE BLOCK (IMPROVED VERSION) ---
-            current_phase_for_error = "Embedding watermark"
-            yield self._progress_event(55, "Embedding provenance watermark...")
-            logger.info(f"{phase_logger_str} Embedding secret watermark into final audio...")
-            try:
-                # 1. Dynamically get the backend's class name for the pipeline
-                pipeline_name = type(backend_instance).__name__
+            # --- Step 3: Lip-Sync or Combine ---
+            # Now we have perfectly timed audio, ready for the final step.
+            final_video_to_serve_path: Optional[Path] = None
 
-                # 2. Create a detailed, dynamically generated payload
-                payload_data = {
-                    "app": "Thesis-2025",
-                    "v": "1.0-thesis",
-                    "req_id": request_id,
-                    "ts_utc": datetime.utcnow().isoformat() + "Z",
-                    "pipeline": pipeline_name  # <-- Now it's dynamic! e.g., "CascadedBackend"
-                }
-                payload_str = json.dumps(payload_data)
-                payload_bytes = payload_str.encode('utf-8')
-
-                # 3. Load, watermark, and save back
-                audio_data = WaterMark.read_audio(str(path_for_final_audio))
-                audio_with_wm = WaterMark.add_watermark(audio_data, payload_bytes)
-                WaterMark.write_audio(audio_with_wm, str(path_for_final_audio))
-
-                logger.info(f"{phase_logger_str} Secret watermark embedded successfully.")
-            except Exception as e_wm:
-                logger.warning(f"{phase_logger_str} Could not embed watermark (continuing without it): {e_wm}")
-            # --- END OF BLOCK ---
-            
-            final_video_to_serve_path: Optional[Path] = None 
-            
             if apply_lip_sync_enabled:
-                current_phase_for_error = "Applying lip synchronization (MuseTalk)"
-                yield self._progress_event(60, "Applying lip synchronization (this may take some time)...")
-                # ... (rest of the lip-sync and video combination logic is unchanged) ...
-                lipsync_start_time = time.time()
-                path_for_lip_synced_video = request_temp_dir / f"{request_id}_lip_synced_video.mp4" 
+                current_phase_for_error = "Applying lip synchronization (Wav2Lip)"
+                yield self._progress_event(60, "Applying lip synchronization (this may take a long time)...")
                 
+                path_for_lip_synced_video = request_temp_dir / f"{request_id}_lip_synced_video.mp4"
+                
+                # We give Wav2Lip the ORIGINAL video and the new, INTELLIGENTLY-TIMED audio.
+                # Because the audio's pauses now align with the video's pauses, Wav2Lip can work its magic.
                 lip_sync_success = self.apply_lip_sync(temp_original_video_path, path_for_final_audio, path_for_lip_synced_video)
-                logger.info(f"{phase_logger_str} Lip sync attempt finished in ({(time.time()-lipsync_start_time):.2f}s). Success: {lip_sync_success}")
                 
-                if lip_sync_success and path_for_lip_synced_video.exists() and path_for_lip_synced_video.stat().st_size > 10000:
-                    logger.info(f"{phase_logger_str} Lip sync successful: {path_for_lip_synced_video.name}")
+                if lip_sync_success:
                     final_video_to_serve_path = path_for_lip_synced_video
                 else:
-                    logger.warning(f"{phase_logger_str} Lip sync failed or output invalid. Fallback: Merging translated audio with original video.")
-                    current_phase_for_error = "Lip sync fallback: Combining audio"
-                    yield self._progress_event(75, "Lip sync failed, preparing fallback video...") 
-                    fallback_start_time = time.time()
-                    path_for_fallback_video = request_temp_dir / f"{request_id}_audio_dubbed_no_lipsync.mp4"
-                    self.combine_audio_video(path_for_final_audio, temp_original_video_path, path_for_fallback_video)
-                    final_video_to_serve_path = path_for_fallback_video
-                    logger.info(f"{phase_logger_str} Fallback video created ({(time.time()-fallback_start_time):.2f}s)")
+                    logger.warning("Lip sync failed. Fallback: Merging audio with original video.")
+                    fallback_path = request_temp_dir / "fallback_video.mp4"
+                    self.combine_audio_video(path_for_final_audio, temp_original_video_path, fallback_path)
+                    final_video_to_serve_path = fallback_path
             else:
-                logger.info(f"{phase_logger_str} Lip sync was disabled by user. Combining translated audio with original video.")
-                current_phase_for_error = "Combining audio (Lip Sync Disabled)"
-                yield self._progress_event(75, "Lip sync disabled, combining audio with video...")
-                combine_start_time = time.time()
-                path_for_combined_video = request_temp_dir / f"{request_id}_audio_dubbed_no_lipsync.mp4"
-                self.combine_audio_video(path_for_final_audio, temp_original_video_path, path_for_combined_video)
-                final_video_to_serve_path = path_for_combined_video
-                logger.info(f"{phase_logger_str} Video with new audio (no lip sync) created ({(time.time()-combine_start_time):.2f}s)")
+                logger.info("Lip sync disabled. Combining re-timed audio with original video.")
+                combined_path = request_temp_dir / "combined_video.mp4"
+                self.combine_audio_video(path_for_final_audio, temp_original_video_path, combined_path)
+                final_video_to_serve_path = combined_path
+                
+            # --- Step 4: Finalization ---
+            # This part remains the same.
+            if not final_video_to_serve_path or not final_video_to_serve_path.exists():
+                raise IOError("Final video file was not created after processing.")
 
-            # ... (rest of the function is unchanged) ...
-            if not final_video_to_serve_path or not final_video_to_serve_path.exists() or final_video_to_serve_path.stat().st_size < 10000: 
-                error_msg = f"{phase_logger_str} Final video output missing/empty after processing."
-                logger.error(error_msg)
-                yield f"data: {json.dumps({'error': error_msg,'phase': 'Finalization Error'})}\n\n"; return
+            current_phase_for_error = "Finalizing and encoding video"
+            yield self._progress_event(95, current_phase_for_error)
+            with open(final_video_to_serve_path, 'rb') as f_video:
+                video_data_b64 = base64.b64encode(f_video.read()).decode('utf-8')
 
-            current_phase_for_error = "Finalizing video (encoding)"
-            yield self._progress_event(90, current_phase_for_error)
-            finalization_start_time = time.time()
-            with open(final_video_to_serve_path, 'rb') as f_final_video:
-                video_data_b64 = base64.b64encode(f_final_video.read()).decode('utf-8')
-            logger.info(f"{phase_logger_str} Video finalized and encoded ({(time.time()-finalization_start_time):.2f}s)")
-            
             yield f"data: {json.dumps({'result': video_data_b64, 'transcripts': {'source': source_text, 'target': target_text}})}\n\n"
-            logger.info(f"{phase_logger_str} Video processing COMPLETED & result sent (Total time: {(time.time()-overall_start_time):.2f}s)")
-        
+            logger.info(f"{phase_logger_str} Video processing COMPLETED successfully.")
+
         except Exception as e:
-            phase_at_error = locals().get('current_phase_for_error', "Unknown Error Phase during processing")
+            phase_at_error = locals().get('current_phase_for_error', "Unknown Phase")
             logger.error(f"{phase_logger_str} Video processing FAILED during '{phase_at_error}': {e}", exc_info=True)
             yield f"data: {json.dumps({'error': str(e), 'phase': f'Error during: {phase_at_error}'})}\n\n"
         finally:
-            logger.info(f"{phase_logger_str} Entering finally block for cleanup. Total processing time before cleanup: {(time.time()-overall_start_time):.2f}s")
             self._cleanup_request_files(request_temp_dir)
 
 # MODIFIED: Added apply_lip_sync to the function signature
