@@ -16,13 +16,26 @@ import json
 import sys
 import uuid
 import re
+import speechbrain
 from scipy.signal import butter, lfilter
+import torchaudio
 
 from .audio_debug_analyzer import AudioDebugAnalyzer
 from .temporal_mapper import TemporalMapper
 from .translation_strategy import TranslationBackend
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 from .visual_temporal_mapper import VisualTemporalMapper
+from speechbrain.inference import SpeakerRecognition
+import cv2
+from deepface import DeepFace
+
+# Import the existing evaluation functions
+from .evaluation_helpers import (
+    calculate_speaker_similarity,
+    calculate_acoustic_features,
+    get_audio_emotion,
+    get_visual_emotion
+)
 
 logger = logging.getLogger(__name__)
 
@@ -360,8 +373,97 @@ class CascadedBackend(TranslationBackend):
             original_duration = len(audio_numpy_16k) / self.sample_rate
             final_duration = len(final_audio_np) / self.sample_rate
             logger.info(f"[{process_id_short}] Temporal mapping: {original_duration:.2f}s -> {final_duration:.2f}s")
+
+            # Save original audio for evaluation
+            original_audio_path = temp_dir / f"original_for_eval_{process_id_short}.wav"
+            audio_to_save = audio_tensor.squeeze().cpu()
+            if audio_to_save.ndim == 0:
+                audio_to_save = audio_to_save.unsqueeze(0)
+            if audio_to_save.ndim == 1:
+                audio_to_save = audio_to_save.unsqueeze(0)
+            torchaudio.save(str(original_audio_path), audio_to_save, self.sample_rate)
+                        
+            # Run evaluation
+            evaluation_metrics = self._evaluate_translation_quality(
+                original_audio_path=original_audio_path,
+                translated_audio_tensor=output_tensor,
+                original_video_path=original_video_path,
+                translated_video_path=None,  # Not available in this method
+                process_id_short=process_id_short,
+                temp_dir=temp_dir
+            )
             
-            return {"audio": output_tensor, "transcripts": {"source": source_text_raw, "target": target_text_raw}}
+            return {
+                "audio": output_tensor, 
+                "transcripts": {"source": source_text_raw, "target": target_text_raw},
+                "evaluation_metrics": evaluation_metrics
+            }
+
+    def _evaluate_translation_quality(self, original_audio_path: Path, translated_audio_tensor: torch.Tensor, 
+                                      original_video_path: Optional[Path], translated_video_path: Optional[Path],
+                                      process_id_short: str, temp_dir: Path) -> Dict[str, Any]:
+        """
+        Evaluate translation quality using your existing evaluation functions
+        """
+        evaluation_results = {}
+        
+        try:
+            # Save translated audio for evaluation
+            translated_audio_path = temp_dir / f"translated_for_eval_{process_id_short}.wav"
+            
+            audio_to_save = translated_audio_tensor.squeeze().cpu()
+            if audio_to_save.ndim == 0:
+                audio_to_save = audio_to_save.unsqueeze(0)
+            if audio_to_save.ndim == 1:
+                audio_to_save = audio_to_save.unsqueeze(0)
+            
+            torchaudio.save(str(translated_audio_path), audio_to_save, self.sample_rate)
+            
+            # Audio-based evaluations
+            logger.info(f"[{process_id_short}] Running audio quality evaluation...")
+            
+            evaluation_results['speaker_similarity'] = calculate_speaker_similarity(
+                original_audio_path, translated_audio_path, str(self.device)
+            )
+            
+            # Acoustic feature comparison
+            original_features = calculate_acoustic_features(original_audio_path)
+            translated_features = calculate_acoustic_features(translated_audio_path)
+            
+            evaluation_results.update({
+                f"original_{k}": v for k, v in original_features.items()
+            })
+            evaluation_results.update({
+                f"translated_{k}": v for k, v in translated_features.items()
+            })
+            
+            # Calculate feature differences
+            evaluation_results['f0_difference'] = abs(translated_features['f0_mean'] - original_features['f0_mean'])
+            evaluation_results['intensity_difference'] = abs(translated_features['intensity_mean'] - original_features['intensity_mean'])
+            
+            # Video-based evaluations (if video paths provided)
+            if original_video_path and translated_video_path:
+                logger.info(f"[{process_id_short}] Running video quality evaluation...")
+                
+                evaluation_results['original_visual_emotion'] = get_visual_emotion(original_video_path, temp_dir)
+                evaluation_results['translated_visual_emotion'] = get_visual_emotion(translated_video_path, temp_dir)
+                
+                # Emotion consistency
+                evaluation_results['emotion_consistent'] = (
+                    evaluation_results['original_visual_emotion'] == evaluation_results['translated_visual_emotion']
+                )
+            
+            logger.info(f"[{process_id_short}] Evaluation complete. Speaker similarity: {evaluation_results.get('speaker_similarity', 'N/A'):.4f}")
+            
+            # Clean up temp file
+            if translated_audio_path.exists():
+                translated_audio_path.unlink()
+                
+            return evaluation_results
+            
+        except Exception as e:
+            logger.error(f"[{process_id_short}] Evaluation failed: {e}", exc_info=True)
+            return {"evaluation_error": str(e)}
     
     def is_language_supported(self, lang_code_app: str) -> bool:
         cosy_lang_code = self._get_cosyvoice_lang_code(lang_code_app)
