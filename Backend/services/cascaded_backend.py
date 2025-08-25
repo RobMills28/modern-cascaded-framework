@@ -274,10 +274,7 @@ class CascadedBackend(TranslationBackend):
     # THIS IS THE NEW, COMPLETE METHOD
     def translate_speech(self, audio_tensor: torch.Tensor, source_lang: str = "eng", target_lang: str = "fra", original_video_path: Optional[Path] = None) -> Dict[str, Any]:
         """
-        Orchestrates the new "Subtle Nudge" temporal mapping workflow.
-        1. Translates speech to get raw audio.
-        2. Uses the new VisualTemporalMapper to intelligently re-time the raw audio.
-        3. Returns the final, perfectly-timed audio, ready for lip-sync.
+        Orchestrates translation with proper temporal mapping for video processing.
         """
         process_id_short = str(time.time_ns())[-6:]
         logger.info(f"[{process_id_short}] CascadedBackend translate_speech started.")
@@ -287,7 +284,7 @@ class CascadedBackend(TranslationBackend):
 
         audio_numpy_16k = audio_tensor.squeeze().cpu().numpy().astype(np.float32)
         
-        # --- Part 1: Your existing ASR and NLLB Translation logic ---
+        # ASR Processing
         asr_model = None
         translator_model = None
         translator_tokenizer = None
@@ -307,6 +304,7 @@ class CascadedBackend(TranslationBackend):
                 if torch.cuda.is_available(): torch.cuda.empty_cache()
                 logger.info(f"[{process_id_short}] ASR model released from memory.")
 
+        # Translation Processing
         try:
             logger.info(f"[{process_id_short}] Loading Translation model into memory...")
             translator_model = AutoModelForSeq2SeqLM.from_pretrained("facebook/nllb-200-distilled-600M").to(self.device)
@@ -325,11 +323,11 @@ class CascadedBackend(TranslationBackend):
             if torch.cuda.is_available(): torch.cuda.empty_cache()
             logger.info(f"[{process_id_short}] Translation model released from memory.")
 
-        # --- Part 2: Generate Raw Audio and Apply Intelligent Temporal Mapping ---
+        # Generate Audio and Apply Temporal Mapping
         with tempfile.TemporaryDirectory(prefix=f"s2st_temp_{process_id_short}_") as temp_dir_str:
             temp_dir = Path(temp_dir_str)
             
-            # This is your working CosyVoice API call logic.
+            # Call CosyVoice API
             reference_speaker_wav_path = self._get_reference_audio_for_cloning(audio_numpy_16k, process_id_short, temp_dir, None)
             with open(reference_speaker_wav_path, 'rb') as ref_audio_file:
                 files = {'reference_speaker_wav': ref_audio_file}
@@ -344,11 +342,9 @@ class CascadedBackend(TranslationBackend):
                 f.write(response.content)
             raw_translated_audio_np, _ = librosa.load(str(raw_translated_audio_path), sr=self.sample_rate, mono=True)
 
-            # --- THE NEW, CORRECT STEP ---
-            # If we have a video, we perform the intelligent temporal mapping.
-            # Otherwise (for audio-only), we just return the raw audio.
+            # Apply temporal mapping based on context
             if original_video_path:
-                logger.info(f"[{process_id_short}] Handing off to VisualTemporalMapper for intelligent re-timing.")
+                logger.info(f"[{process_id_short}] Applying visual temporal mapping for video processing.")
                 final_audio_np = self.visual_temporal_mapper.apply_visual_temporal_mapping(
                     raw_translated_audio=raw_translated_audio_np,
                     original_video_path=original_video_path,
@@ -356,13 +352,15 @@ class CascadedBackend(TranslationBackend):
                     target_lang=target_lang
                 )
             else:
-                # For audio-only requests, we don't have a video to map to, so we use the raw audio.
-                logger.info(f"[{process_id_short}] Audio-only mode. Skipping visual temporal mapping.")
-                final_audio_np = raw_translated_audio_np
+                logger.info(f"[{process_id_short}] Audio-only mode. Applying basic temporal guidance.")
+                source_profile = self.temporal_mapper.extract_timing_profile(audio_numpy_16k)
+                final_audio_np = self.temporal_mapper.apply_temporal_guidance(raw_translated_audio_np, source_profile)
             
             output_tensor = torch.from_numpy(final_audio_np).unsqueeze(0)
-
-            logger.info(f"[{process_id_short}] Processing complete. Returning final audio.")
+            original_duration = len(audio_numpy_16k) / self.sample_rate
+            final_duration = len(final_audio_np) / self.sample_rate
+            logger.info(f"[{process_id_short}] Temporal mapping: {original_duration:.2f}s -> {final_duration:.2f}s")
+            
             return {"audio": output_tensor, "transcripts": {"source": source_text_raw, "target": target_text_raw}}
     
     def is_language_supported(self, lang_code_app: str) -> bool:
