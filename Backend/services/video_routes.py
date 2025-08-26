@@ -250,6 +250,27 @@ class VideoProcessor:
             # Step 3: Save Final Audio
             path_for_final_audio = request_temp_dir / f"{request_id}_mapped_audio.wav"
             self.save_audio_tensor(mapped_audio_tensor, path_for_final_audio)
+
+            # Create and embed watermark
+            provenance_data = {
+                "timestamp": datetime.now().isoformat(),
+                "source_lang": "eng",
+                "target_lang": target_language,
+                "pipeline": "cascaded",
+                "request_id": request_id
+            }
+
+            try:
+                # Embed watermark in the final audio
+                watermarked_path = WaterMark.add_watermark(
+                    str(path_for_final_audio), 
+                    json.dumps(provenance_data).encode('utf-8')
+                )
+                # Replace the original with watermarked version
+                WaterMark.write_audio(watermarked_path, str(path_for_final_audio))
+                logger.info(f"{phase_logger_str} Watermark embedded: {json.dumps(provenance_data)}")
+            except Exception as e:
+                logger.warning(f"{phase_logger_str} Watermarking failed: {e}")
             
             # Log duration comparison
             original_duration = len(audio_tensor.squeeze()) / 16000

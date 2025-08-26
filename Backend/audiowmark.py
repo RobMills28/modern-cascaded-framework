@@ -37,7 +37,7 @@ class WaterMark:
             # Use ffmpeg to copy audio and add metadata
             cmd = [
                 'ffmpeg', '-y', '-i', audio_path,
-                '-c', 'copy',
+                '-c:a', 'pcm_s16le',
                 '-metadata', f'comment={payload_str}',
                 output_path
             ]
