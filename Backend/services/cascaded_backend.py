@@ -53,6 +53,19 @@ TARGET_LUFS = -23.0
 COSYVOICE_API_URL = os.getenv("COSYVOICE_API_URL", "http://localhost:8002")
 VOICE_SIMILARITY_API_URL = os.getenv("VOICE_SIMILARITY_API_URL", "http://localhost:8001")
 
+def simple_semantic_check(source_text, target_text):
+    # Basic word count and length comparison
+    source_words = len(re.findall(r'\b\w+\b', source_text))
+    target_words = len(re.findall(r'\b\w+\b', target_text))
+    word_ratio = target_words / source_words if source_words > 0 else 1.0
+    
+    return {
+        'source_word_count': source_words,
+        'target_word_count': target_words,
+        'word_count_ratio': word_ratio,
+        'translation_completeness': 'complete' if 0.7 <= word_ratio <= 1.3 else 'incomplete'
+    }
+
 class CascadedBackend(TranslationBackend):
     def __init__(self, device=None, use_voice_cloning=True):
         logger.info(f"Initializing CascadedBackend (to use CosyVoice API). Device: {device}")
@@ -382,7 +395,7 @@ class CascadedBackend(TranslationBackend):
             if audio_to_save.ndim == 1:
                 audio_to_save = audio_to_save.unsqueeze(0)
             torchaudio.save(str(original_audio_path), audio_to_save, self.sample_rate)
-                        
+
             # Run evaluation
             evaluation_metrics = self._evaluate_translation_quality(
                 original_audio_path=original_audio_path,
@@ -390,7 +403,8 @@ class CascadedBackend(TranslationBackend):
                 original_video_path=original_video_path,
                 translated_video_path=None,  # Not available in this method
                 process_id_short=process_id_short,
-                temp_dir=temp_dir
+                temp_dir=temp_dir,
+                target_text=target_text_raw
             )
             
             return {
@@ -400,8 +414,9 @@ class CascadedBackend(TranslationBackend):
             }
 
     def _evaluate_translation_quality(self, original_audio_path: Path, translated_audio_tensor: torch.Tensor, 
-                                      original_video_path: Optional[Path], translated_video_path: Optional[Path],
-                                      process_id_short: str, temp_dir: Path) -> Dict[str, Any]:
+                                  original_video_path: Optional[Path], translated_video_path: Optional[Path],
+                                  process_id_short: str, temp_dir: Path, source_text: str = "", target_text: str = "") -> Dict[str, Any]: 
+
         """
         Evaluate translation quality using your existing evaluation functions
         """
@@ -440,7 +455,21 @@ class CascadedBackend(TranslationBackend):
             # Calculate feature differences
             evaluation_results['f0_difference'] = abs(translated_features['f0_mean'] - original_features['f0_mean'])
             evaluation_results['intensity_difference'] = abs(translated_features['intensity_mean'] - original_features['intensity_mean'])
+
+            # Temporal alignment metrics
+            original_duration = original_features.get('duration', 0)
+            translated_duration = translated_features.get('duration', 0)
+            if original_duration > 0:
+                evaluation_results['duration_ratio'] = translated_duration / original_duration
+                evaluation_results['temporal_alignment_quality'] = 'excellent' if 0.9 <= evaluation_results['duration_ratio'] <= 1.1 else 'good' if 0.8 <= evaluation_results['duration_ratio'] <= 1.2 else 'poor'
+            else:
+                evaluation_results['duration_ratio'] = 1.0
+                evaluation_results['temporal_alignment_quality'] = 'unknown'
             
+            # Linguistic metrics
+            linguistic_metrics = simple_semantic_check(source_text, target_text)
+            evaluation_results.update(linguistic_metrics)
+
             # Video-based evaluations (if video paths provided)
             if original_video_path and translated_video_path:
                 logger.info(f"[{process_id_short}] Running video quality evaluation...")
@@ -453,7 +482,7 @@ class CascadedBackend(TranslationBackend):
                     evaluation_results['original_visual_emotion'] == evaluation_results['translated_visual_emotion']
                 )
             
-            logger.info(f"[{process_id_short}] Evaluation complete. Speaker similarity: {evaluation_results.get('speaker_similarity', 'N/A'):.4f}")
+            logger.info(f"[{process_id_short}] Evaluation complete. Speaker similarity: {evaluation_results.get('speaker_similarity', 'N/A'):.4f}, F0 diff: {evaluation_results.get('f0_difference', 'N/A'):.2f}, Intensity diff: {evaluation_results.get('intensity_difference', 'N/A'):.4f}, Duration ratio: {evaluation_results.get('duration_ratio', 'N/A'):.3f}, Word ratio: {evaluation_results.get('word_count_ratio', 'N/A'):.2f}")
             
             # Clean up temp file
             if translated_audio_path.exists():
