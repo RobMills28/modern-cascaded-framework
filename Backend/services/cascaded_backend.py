@@ -348,7 +348,7 @@ class CascadedBackend(TranslationBackend):
             if translator_tokenizer: del translator_tokenizer
             if torch.cuda.is_available(): torch.cuda.empty_cache()
             logger.info(f"[{process_id_short}] Translation model released from memory.")
-
+            
         # Generate Audio and Apply Temporal Mapping
         with tempfile.TemporaryDirectory(prefix=f"s2st_temp_{process_id_short}_") as temp_dir_str:
             temp_dir = Path(temp_dir_str)
@@ -396,17 +396,24 @@ class CascadedBackend(TranslationBackend):
                 audio_to_save = audio_to_save.unsqueeze(0)
             torchaudio.save(str(original_audio_path), audio_to_save, self.sample_rate)
 
-            # Run evaluation
+            # Get translated video path from temporary directory if it exists
+            translated_video_path = None
+            if original_video_path:
+                # Look for the lip-synced video file that video_routes.py creates
+                possible_video_path = temp_dir / f"{process_id_short}_lip_synced_video.mp4"
+                if possible_video_path.exists():
+                    translated_video_path = possible_video_path
+
             evaluation_metrics = self._evaluate_translation_quality(
                 original_audio_path=original_audio_path,
                 translated_audio_tensor=output_tensor,
                 original_video_path=original_video_path,
-                translated_video_path=None,  # Not available in this method
+                translated_video_path=translated_video_path,
                 process_id_short=process_id_short,
                 temp_dir=temp_dir,
                 target_text=target_text_raw
             )
-            
+
             return {
                 "audio": output_tensor, 
                 "transcripts": {"source": source_text_raw, "target": target_text_raw},
@@ -483,6 +490,8 @@ class CascadedBackend(TranslationBackend):
                 )
             
             logger.info(f"[{process_id_short}] Evaluation complete. Speaker similarity: {evaluation_results.get('speaker_similarity', 'N/A'):.4f}, F0 diff: {evaluation_results.get('f0_difference', 'N/A'):.2f}, Intensity diff: {evaluation_results.get('intensity_difference', 'N/A'):.4f}, Duration ratio: {evaluation_results.get('duration_ratio', 'N/A'):.3f}, Word ratio: {evaluation_results.get('word_count_ratio', 'N/A'):.2f}")
+            
+            # Visual evaluation moved to video_routes.py where translated video exists
             
             # Clean up temp file
             if translated_audio_path.exists():
