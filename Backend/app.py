@@ -351,7 +351,8 @@ def process_video_route():
             def err_stream_fn(): yield f"data: {json.dumps({'error': 'No video file selected or filename empty.', 'phase': 'File Upload Error'})}\n\n"
             return Response(stream_with_context(err_stream_fn()),mimetype='text/event-stream', status=400)
         
-        target_language = request.form.get('target_language', 'fra') 
+        target_language = request.form.get('target_language', 'fra')
+        source_language = request.form.get('source_language', 'eng') 
         apply_lip_sync_str = request.form.get('apply_lip_sync', 'true') 
         apply_lip_sync_bool = apply_lip_sync_str.lower() == 'true'
         
@@ -369,8 +370,7 @@ def process_video_route():
         if hasattr(video_processing_backend, 'use_voice_cloning_config'):
             video_processing_backend.use_voice_cloning_config = form_voice_cloning_str == 'true'
 
-
-        return handle_video_processing(request.files, target_language, video_processing_backend, apply_lip_sync_bool)
+        return handle_video_processing(request.files, target_language, video_processing_backend, apply_lip_sync_bool, None, source_language)
     except Exception as e:
         logger.error(f"Error in /process-video route: {e}", exc_info=True)
         def err_stream_exc():

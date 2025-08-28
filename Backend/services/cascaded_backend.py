@@ -29,6 +29,30 @@ from speechbrain.inference import SpeakerRecognition
 import cv2
 from deepface import DeepFace
 
+WHISPER_LANG_MAP = {
+    'cmn': 'zh',
+    'yue': 'zh', 
+    'eng': 'en',
+    'jpn': 'ja',
+    'kor': 'ko',
+    'fra': 'fr',
+    'spa': 'es',
+    'deu': 'de',
+    'ita': 'it',
+    'rus': 'ru',
+    'ell': 'el'
+}
+
+try:
+    from sentence_transformers import SentenceTransformer
+    from nltk.translate.bleu_score import sentence_bleu
+    from rouge_score import rouge_scorer
+    import bert_score
+    TEXT_METRICS_AVAILABLE = True
+except ImportError:
+    TEXT_METRICS_AVAILABLE = False
+    logger.warning("Text evaluation libraries not available. Install sentence-transformers, nltk, rouge-score, bert-score")
+
 # Import the existing evaluation functions
 from .evaluation_helpers import (
     calculate_speaker_similarity,
@@ -179,7 +203,7 @@ class CascadedBackend(TranslationBackend):
         if not asr_model:
             return "ASR_MODEL_UNAVAILABLE", [], []
         
-        simple_source_lang = source_lang[:2] if source_lang else None
+        simple_source_lang = WHISPER_LANG_MAP.get(source_lang, source_lang[:2]) if source_lang else None
         logger.info(f"[{process_id_short}] Whisper ASR with word_timestamps=True, lang_hint='{simple_source_lang or 'auto'}'")
         import whisper
         asr_result = asr_model.transcribe(audio_numpy, language=simple_source_lang, task="transcribe", fp16=(self.device.type == 'cuda' if isinstance(self.device, torch.device) else self.device == 'cuda'), word_timestamps=True)
@@ -270,6 +294,38 @@ class CascadedBackend(TranslationBackend):
         
         # Audio duration is reasonable, return as-is
         return audio
+    
+    def _evaluate_text_preservation(self, original_text: str, final_text: str, process_id_short: str) -> Dict[str, float]:
+        """Evaluate semantic preservation in round-trip translation"""
+        logger.info(f"[{process_id_short}] Calculating text preservation metrics...")
+        
+        if not TEXT_METRICS_AVAILABLE:
+            logger.warning(f"[{process_id_short}] Text metrics libraries not available, returning default scores")
+            return {'bleu_score': 0.0, 'bert_score': 0.0, 'rouge_l': 0.0}
+        
+        try:
+            results = {}
+            
+            # BLEU Score
+            reference = original_text.lower().split()
+            candidate = final_text.lower().split()
+            results['bleu_score'] = sentence_bleu([reference], candidate) if reference and candidate else 0.0
+            
+            # BERTScore
+            P, R, F1 = bert_score.score([final_text], [original_text], lang='en', verbose=False)
+            results['bert_score'] = float(F1.mean())
+            
+            # ROUGE-L
+            scorer = rouge_scorer.RougeScorer(['rougeL'], use_stemmer=True)
+            rouge_scores = scorer.score(original_text, final_text)
+            results['rouge_l'] = rouge_scores['rougeL'].fmeasure
+            
+            logger.info(f"[{process_id_short}] Text preservation - BLEU: {results['bleu_score']:.4f}, BERT: {results['bert_score']:.4f}, ROUGE-L: {results['rouge_l']:.4f}")
+            return results
+            
+        except Exception as e:
+            logger.error(f"[{process_id_short}] Text evaluation failed: {e}")
+            return {'bleu_score': 0.0, 'bert_score': 0.0, 'rouge_l': 0.0}
 
 
     def _get_reference_audio_for_cloning(self, input_audio_numpy_16k: np.ndarray,
@@ -298,7 +354,7 @@ class CascadedBackend(TranslationBackend):
 
     # Modified translate_speech function - COMPLETE VERSION
     # THIS IS THE NEW, COMPLETE METHOD
-    def translate_speech(self, audio_tensor: torch.Tensor, source_lang: str = "eng", target_lang: str = "fra", original_video_path: Optional[Path] = None) -> Dict[str, Any]:
+    def translate_speech(self, audio_tensor: torch.Tensor, source_lang: str = "eng", target_lang: str = "fra", original_video_path: Optional[Path] = None, original_text: Optional[str] = None) -> Dict[str, Any]:
         """
         Orchestrates translation with proper temporal mapping for video processing.
         """
@@ -414,10 +470,18 @@ class CascadedBackend(TranslationBackend):
                 target_text=target_text_raw
             )
 
+            # Add text evaluation for round-trip translations
+            text_preservation_metrics = {}
+            if original_text:  # This indicates it's a round-trip translation
+                text_preservation_metrics = self._evaluate_text_preservation(
+                    original_text, source_text_raw, process_id_short
+                )
+
             return {
                 "audio": output_tensor, 
                 "transcripts": {"source": source_text_raw, "target": target_text_raw},
-                "evaluation_metrics": evaluation_metrics
+                "evaluation_metrics": evaluation_metrics,
+                "text_preservation": text_preservation_metrics
             }
 
     def _evaluate_translation_quality(self, original_audio_path: Path, translated_audio_tensor: torch.Tensor, 

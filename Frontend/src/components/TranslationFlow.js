@@ -39,7 +39,7 @@ const ContentTranslator = () => {
   const [resultTranscripts, setResultTranscripts] = useState({ source: '', target: '' });
   const [applyLipSync, setApplyLipSync] = useState(true);
   const [useVoiceCloningVideo, setUseVoiceCloningVideo] = useState(true);
-
+  const [sourceLanguage, setSourceLanguage] = useState('eng');
   const originalMediaRef = useRef(null);
   const translatedMediaRef = useRef(null);
 
@@ -86,6 +86,7 @@ const ContentTranslator = () => {
     formData.append(fileKey, file);
     formData.append('target_language', targetLanguage);
     formData.append('backend', 'cascaded');
+    formData.append('source_language', sourceLanguage);
 
     if (contentType === 'video' || contentType === 'both') {
       formData.append('apply_lip_sync', applyLipSync ? 'true' : 'false');
@@ -659,7 +660,23 @@ const ContentTranslator = () => {
                 <h3 className="text-lg">Translation Settings</h3>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Select value={sourceLanguage} onValueChange={setSourceLanguage} disabled={isProcessing}>
+                  <SelectTrigger className="w-full h-12 bg-background border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-600 transition-colors">
+                    <SelectValue placeholder="Select source language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(LANGUAGES).map(([code, { name, flag }]) => (
+                      <SelectItem key={code} value={code} className="h-12">
+                        <div className="flex items-center space-x-3">
+                          <span className="text-lg">{flag}</span>
+                          <span>{name}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
                 <Select value={targetLanguage} onValueChange={setTargetLanguage} disabled={isProcessing}>
                   <SelectTrigger className="w-full h-12 bg-background border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-600 transition-colors">
                     <SelectValue placeholder="Select target language" />

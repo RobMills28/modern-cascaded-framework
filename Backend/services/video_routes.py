@@ -218,7 +218,8 @@ class VideoProcessor:
         except Exception as e: 
             logger.error(f"[{request_id_short}] General error in combine_audio_video: {e}", exc_info=True); raise
 
-    def process_video(self, video_file_storage, target_language: str, backend_instance: TranslationBackend, apply_lip_sync_enabled: bool) -> Generator[str, None, None]:
+    def process_video(self, video_file_storage, target_language: str, backend_instance: TranslationBackend, apply_lip_sync_enabled: bool, original_text: Optional[str] = None, source_language: str = 'eng') -> Generator[str, None, None]:
+
         request_id = str(uuid.uuid4())
         request_temp_dir = self.base_temp_dir / request_id
         request_temp_dir.mkdir(exist_ok=True)
@@ -240,9 +241,10 @@ class VideoProcessor:
             
             translation_result = backend_instance.translate_speech(
                 audio_tensor=audio_tensor, 
-                source_lang="eng", 
+                source_lang=source_language,
                 target_lang=target_language,
-                original_video_path=temp_original_video_path
+                original_video_path=temp_original_video_path,
+                original_text=original_text
             )
 
             # Store the final video path for visual evaluation (will be set later)
@@ -342,7 +344,7 @@ class VideoProcessor:
             self._cleanup_request_files(request_temp_dir)
 
 # MODIFIED: Added apply_lip_sync to the function signature
-def handle_video_processing(request_files: Dict[str, Any], target_language: str, backend_instance: TranslationBackend, apply_lip_sync: bool):
+def handle_video_processing(request_files: Dict[str, Any], target_language: str, backend_instance: TranslationBackend, apply_lip_sync: bool, original_text: Optional[str] = None, source_language: str = 'eng'):
     logger.info(f"handle_video_processing for lang: {target_language}, using backend: {type(backend_instance).__name__}, LipSync: {apply_lip_sync}")
     
     if 'video' not in request_files:
@@ -359,6 +361,6 @@ def handle_video_processing(request_files: Dict[str, Any], target_language: str,
     processor_instance = VideoProcessor() 
     # MODIFIED: Pass apply_lip_sync to the processor's method
     return Response(
-        stream_with_context(processor_instance.process_video(video_file_storage, target_language, backend_instance, apply_lip_sync)), 
+        stream_with_context(processor_instance.process_video(video_file_storage, target_language, backend_instance, apply_lip_sync, original_text, source_language)), 
         mimetype='text/event-stream'
     )
