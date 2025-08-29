@@ -471,11 +471,9 @@ class CascadedBackend(TranslationBackend):
             )
 
             # Add text evaluation for round-trip translations
-            text_preservation_metrics = {}
-            if original_text:  # This indicates it's a round-trip translation
-                text_preservation_metrics = self._evaluate_text_preservation(
-                    original_text, source_text_raw, process_id_short
-                )
+            text_preservation_metrics = self._evaluate_text_preservation(
+                source_text_raw, target_text_raw, process_id_short
+            )
 
             return {
                 "audio": output_tensor, 
