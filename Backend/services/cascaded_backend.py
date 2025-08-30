@@ -239,6 +239,9 @@ class CascadedBackend(TranslationBackend):
         detected_lang = asr_result.get('language', 'unknown')
         logger.info(f"[{process_id_short}] Whisper ASR (Detected Lang: {detected_lang}): '{source_text[:70]}...'")
         logger.info(f"[{process_id_short}] Detected {len(pauses_info)} significant pauses.")
+        if pauses_info:
+            for i, pause in enumerate(pauses_info):
+                logger.info(f"[{process_id_short}] Pause {i+1}: {pause['start']:.3f}s-{pause['end']:.3f}s (duration: {pause['duration']:.3f}s)")
         return source_text, pauses_info, word_level_timestamps
 
     def _save_debug_audio(self, audio_data: Union[np.ndarray, AudioSegment], filename: str, debug_audio_dir: Path, sr: Optional[int] = 16000):
@@ -475,6 +478,10 @@ class CascadedBackend(TranslationBackend):
                 source_text_raw, target_text_raw, process_id_short
             )
 
+            # Add semantic completeness check
+            semantic_metrics = simple_semantic_check(source_text_raw, target_text_raw)
+            logger.info(f"[{process_id_short}] Semantic completeness - Source words: {semantic_metrics['source_word_count']}, Target words: {semantic_metrics['target_word_count']}, Ratio: {semantic_metrics['word_count_ratio']:.4f}, Completeness: {semantic_metrics['translation_completeness']}")
+
             return {
                 "audio": output_tensor, 
                 "transcripts": {"source": source_text_raw, "target": target_text_raw},
@@ -509,10 +516,18 @@ class CascadedBackend(TranslationBackend):
             evaluation_results['speaker_similarity'] = calculate_speaker_similarity(
                 original_audio_path, translated_audio_path, str(self.device)
             )
-            
+
             # Acoustic feature comparison
             original_features = calculate_acoustic_features(original_audio_path)
             translated_features = calculate_acoustic_features(translated_audio_path)
+
+            # Log detailed audio properties
+            rms_orig = original_features.get('rms_mean', 'N/A')
+            peak_orig = original_features.get('peak_amplitude', 'N/A')
+            rms_trans = translated_features.get('rms_mean', 'N/A') 
+            peak_trans = translated_features.get('peak_amplitude', 'N/A')
+            logger.info(f"[{process_id_short}] Original audio - RMS: {rms_orig if isinstance(rms_orig, str) else f'{rms_orig:.4f}'}, Peak: {peak_orig if isinstance(peak_orig, str) else f'{peak_orig:.4f}'}")
+            logger.info(f"[{process_id_short}] Translated audio - RMS: {rms_trans if isinstance(rms_trans, str) else f'{rms_trans:.4f}'}, Peak: {peak_trans if isinstance(peak_trans, str) else f'{peak_trans:.4f}'}")
             
             evaluation_results.update({
                 f"original_{k}": v for k, v in original_features.items()
@@ -539,17 +554,18 @@ class CascadedBackend(TranslationBackend):
             linguistic_metrics = simple_semantic_check(source_text, target_text)
             evaluation_results.update(linguistic_metrics)
 
-            # Video-based evaluations (if video paths provided)
-            if original_video_path and translated_video_path:
-                logger.info(f"[{process_id_short}] Running video quality evaluation...")
-                
-                evaluation_results['original_visual_emotion'] = get_visual_emotion(original_video_path, temp_dir)
-                evaluation_results['translated_visual_emotion'] = get_visual_emotion(translated_video_path, temp_dir)
-                
-                # Emotion consistency
-                evaluation_results['emotion_consistent'] = (
-                    evaluation_results['original_visual_emotion'] == evaluation_results['translated_visual_emotion']
+            # Video-based evaluations moved to video_routes.py where translated video exists
+            
+            # Audio emotion analysis
+            try:
+                evaluation_results['original_audio_emotion'] = get_audio_emotion(original_audio_path)
+                evaluation_results['translated_audio_emotion'] = get_audio_emotion(translated_audio_path)
+                evaluation_results['audio_emotion_consistent'] = (
+                    evaluation_results['original_audio_emotion'] == evaluation_results['translated_audio_emotion']
                 )
+                logger.info(f"[{process_id_short}] Audio emotion - Original: {evaluation_results['original_audio_emotion']}, Translated: {evaluation_results['translated_audio_emotion']}, Consistent: {evaluation_results['audio_emotion_consistent']}")
+            except Exception as e:
+                logger.warning(f"[{process_id_short}] Audio emotion analysis failed: {e}")
             
             logger.info(f"[{process_id_short}] Evaluation complete. Speaker similarity: {evaluation_results.get('speaker_similarity', 'N/A'):.4f}, F0 diff: {evaluation_results.get('f0_difference', 'N/A'):.2f}, Intensity diff: {evaluation_results.get('intensity_difference', 'N/A'):.4f}, Duration ratio: {evaluation_results.get('duration_ratio', 'N/A'):.3f}, Word ratio: {evaluation_results.get('word_count_ratio', 'N/A'):.2f}")
             

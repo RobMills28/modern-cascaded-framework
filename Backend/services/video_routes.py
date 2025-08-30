@@ -296,32 +296,44 @@ class VideoProcessor:
                 lip_sync_success = self.apply_lip_sync(temp_original_video_path, path_for_final_audio, path_for_lip_synced_video)
                 
                 if lip_sync_success:
-                    final_video_to_serve_path = path_for_lip_synced_video
+                   final_video_to_serve_path = path_for_lip_synced_video
 
-                    # Run visual evaluation
-                    try:
-                        from .visual_evaluation import VisualEvaluator
-                        visual_evaluator = VisualEvaluator()
-                        visual_metrics = visual_evaluator.evaluate_visual_metrics(
-                            original_video_path=temp_original_video_path,
-                            translated_video_path=final_video_to_serve_path,
-                            translated_audio_path=path_for_final_audio,
-                            temp_dir=request_temp_dir,
-                            process_id=request_id
-                        )
-                        logger.info(f"{phase_logger_str} Visual metrics: {visual_metrics}")
-                    except Exception as e:
-                        logger.error(f"{phase_logger_str} Visual evaluation failed: {e}")
+                   # Run visual evaluation
+                   try:
+                       from .visual_evaluation import VisualEvaluator
+                       visual_evaluator = VisualEvaluator()
+                       visual_metrics = visual_evaluator.evaluate_visual_metrics(
+                           original_video_path=temp_original_video_path,
+                           translated_video_path=final_video_to_serve_path,
+                           translated_audio_path=path_for_final_audio,
+                           temp_dir=request_temp_dir,
+                           process_id=request_id
+                       )
+                       logger.info(f"{phase_logger_str} Visual metrics: {visual_metrics}")
+                       
+                       # Add visual emotion analysis
+                       try:
+                           from .evaluation_helpers import get_visual_emotion
+                           temp_emotion_path = request_temp_dir
+                           original_visual_emotion = get_visual_emotion(temp_original_video_path, temp_emotion_path)
+                           translated_visual_emotion = get_visual_emotion(final_video_to_serve_path, temp_emotion_path)
+                           emotion_consistent = (original_visual_emotion == translated_visual_emotion)
+                           logger.info(f"{phase_logger_str} Visual emotion - Original: {original_visual_emotion}, Translated: {translated_visual_emotion}, Consistent: {emotion_consistent}")
+                       except Exception as e:
+                           logger.warning(f"{phase_logger_str} Visual emotion analysis failed: {e}")
+                           
+                   except Exception as e:
+                       logger.error(f"{phase_logger_str} Visual evaluation failed: {e}")
                 else:
-                    logger.warning("Lip sync failed. Fallback: Merging audio with original video.")
-                    fallback_path = request_temp_dir / "fallback_video.mp4"
-                    self.combine_audio_video(path_for_final_audio, temp_original_video_path, fallback_path)
-                    final_video_to_serve_path = fallback_path
+                   logger.warning("Lip sync failed. Fallback: Merging audio with original video.")
+                   fallback_path = request_temp_dir / "fallback_video.mp4"
+                   self.combine_audio_video(path_for_final_audio, temp_original_video_path, fallback_path)
+                   final_video_to_serve_path = fallback_path
             else:
-                logger.info("Lip sync disabled. Combining audio with original video.")
-                combined_path = request_temp_dir / "combined_video.mp4"
-                self.combine_audio_video(path_for_final_audio, temp_original_video_path, combined_path)
-                final_video_to_serve_path = combined_path
+               logger.info("Lip sync disabled. Combining audio with original video.")
+               combined_path = request_temp_dir / "combined_video.mp4"
+               self.combine_audio_video(path_for_final_audio, temp_original_video_path, combined_path)
+               final_video_to_serve_path = combined_path
                 
             # Step 5: Finalization
             if not final_video_to_serve_path or not final_video_to_serve_path.exists():

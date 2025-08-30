@@ -53,12 +53,18 @@ def calculate_acoustic_features(audio_path: Path) -> dict:
         harmonic, percussive = librosa.effects.hpss(y)
         hnr = np.mean(harmonic**2) / (np.mean(percussive**2) + 1e-6)
 
+        # Calculate RMS and Peak
+        rms_mean = np.sqrt(np.mean(y**2))
+        peak_amplitude = np.max(np.abs(y))
+
         return {
             "f0_mean": float(f0_mean),
             "f0_std": float(f0_std),
             "intensity_mean": float(intensity_mean),
             "intensity_std": float(intensity_std),
-            "hnr": float(hnr)
+            "hnr": float(hnr),
+            "rms_mean": float(rms_mean),
+            "peak_amplitude": float(peak_amplitude)
         }
     except Exception as e:
         logger.error(f"Failed to calculate acoustic features: {e}")
