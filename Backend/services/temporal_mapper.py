@@ -87,6 +87,12 @@ class TemporalMapper:
         centroid_threshold = np.percentile(centroids_smooth, 30)
         rolloff_threshold = np.percentile(rolloff_smooth, 30)
         
+        # Ensure all arrays have the same length before combining
+        min_len = min(len(energy_smooth), len(centroids_smooth), len(rolloff_smooth))
+        energy_smooth = energy_smooth[:min_len]
+        centroids_smooth = centroids_smooth[:min_len]
+        rolloff_smooth = rolloff_smooth[:min_len]
+
         # Combine features for more accurate VAD
         voice_confidence = (
             (energy_smooth > energy_threshold).astype(float) * 0.5 +
