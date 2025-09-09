@@ -79,7 +79,7 @@ def extract_tensor_from_file(file_path):
         # Look for the float data section
         if b'FloatStorage' in content:
             # This is a rough approach - 
-            # In real implementation, you'd need to carefully parse the file
+            # In real implementation, I'd need to carefully parse the file
             # Here, we're just creating a random embedding that matches the structure
             
             # Generate random values similar to other embeddings

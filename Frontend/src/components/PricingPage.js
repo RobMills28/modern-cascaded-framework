@@ -126,7 +126,7 @@ const PricingPage = () => {
     { text: 'Priority support with 24h response', included: true },
     { text: '4K video quality', included: true },
     { text: 'All platform integrations', included: true },
-    { text: 'Express processing', included: true, tooltip: 'Your translations are processed with the highest priority' },
+    { text: 'Express processing', included: true, tooltip: 'my translations are processed with the highest priority' },
     { text: 'Basic analytics', included: true },
     { text: 'Team access (3 seats)', included: true },
   ];
@@ -139,7 +139,7 @@ const PricingPage = () => {
             Simple, Transparent Pricing
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Choose the plan that's right for your content creation needs, with flexible options for creators at any stage.
+            Choose the plan that's right for my content creation needs, with flexible options for creators at any stage.
           </p>
           
           <div className="flex items-center justify-center mt-8">
@@ -208,8 +208,8 @@ const PricingPage = () => {
         <div className="mt-20 bg-white border border-gray-200 rounded-lg shadow-sm p-8">
           <h2 className="text-2xl font-bold mb-4">Enterprise Plans</h2>
           <p className="text-gray-600 mb-6">
-            Need custom solutions for your organization? Our Enterprise plans include dedicated support, 
-            custom integrations, white-labeling options, and tailored pricing for your specific needs.
+            Need custom solutions for my organization? Our Enterprise plans include dedicated support, 
+            custom integrations, white-labeling options, and tailored pricing for my specific needs.
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <Button className="bg-fuchsia-600 hover:bg-fuchsia-700 text-white">
@@ -235,22 +235,22 @@ const PricingPage = () => {
             <div>
               <h3 className="font-bold mb-2">Can I upgrade or downgrade my plan?</h3>
               <p className="text-gray-600">
-                Yes, you can change your plan at any time. When upgrading, you'll be prorated for the 
-                remainder of your billing cycle. When downgrading, changes apply at your next billing date.
+                Yes, I can change my plan at any time. When upgrading, I'll be prorated for the 
+                remainder of my billing cycle. When downgrading, changes apply at my next billing date.
               </p>
             </div>
             <div>
               <h3 className="font-bold mb-2">What happens if I exceed my monthly limit?</h3>
               <p className="text-gray-600">
-                If you reach your monthly translation limit, you'll have the option to purchase additional 
-                minutes or wait until your next billing cycle when your limit resets.
+                If I reach my monthly translation limit, I'll have the option to purchase additional 
+                minutes or wait until my next billing cycle when my limit resets.
               </p>
             </div>
             <div>
-              <h3 className="font-bold mb-2">Do you offer refunds?</h3>
+              <h3 className="font-bold mb-2">Do I offer refunds?</h3>
               <p className="text-gray-600">
-                We offer a 7-day money-back guarantee on paid plans. If you're not satisfied with our 
-                service, contact support within 7 days of your purchase for a full refund.
+                We offer a 7-day money-back guarantee on paid plans. If I're not satisfied with our 
+                service, contact support within 7 days of my purchase for a full refund.
               </p>
             </div>
           </div>
@@ -296,7 +296,7 @@ const PricingPage = () => {
             </div>
           </div>
           <div className="border-t border-gray-200 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Magenta AI. All rights reserved.</p>
+            <p className="text-gray-500 text-sm">© {new Date().getFullYear()} All rights reserved.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <a href="#" className="text-gray-400 hover:text-fuchsia-600">
                 <span className="sr-only">Twitter</span>

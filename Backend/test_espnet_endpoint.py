@@ -23,7 +23,7 @@ def test_espnet_endpoint():
     temp_files = []
     
     try:
-        # Process the same way as your existing translation endpoint
+        # Process the same way as my existing translation endpoint
         if 'file' not in request.files:
             return jsonify({'error': 'No file provided'}), 400
             
@@ -36,7 +36,7 @@ def test_espnet_endpoint():
             file_path = temp_file.name
             temp_files.append(file_path)
         
-        # Process audio with your existing processor
+        # Process audio with my existing processor
         audio_processor = AudioProcessor()
         audio = audio_processor.process_audio(file_path)
         
@@ -78,4 +78,4 @@ def test_espnet_endpoint():
                 logger.error(f"Error removing temp file {temp_file}: {str(e)}")
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5002)  # Use a different port than your main app
+    app.run(debug=True, port=5002)  # Use a different port than my main app

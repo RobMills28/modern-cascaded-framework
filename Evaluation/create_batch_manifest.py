@@ -5,11 +5,11 @@ import uuid
 from pathlib import Path
 
 # --- Configuration ---
-# TODO: Set this to the base path where your datasets are stored on the HPC.
-DATASET_BASE_PATH = Path("/path/to/your/datasets") 
+# TODO: Set this to the base path where my datasets are stored on the HPC.
+DATASET_BASE_PATH = Path("/path/to/my/datasets") 
 
 # Define the datasets and how many clips to sample from each.
-# This is based on your EthicsForm.txt and dissertation methodology.
+# This is based on my EthicsForm.txt and dissertation methodology.
 DATASETS_TO_PROCESS = {
     "VoxCeleb2": {
         "path": DATASET_BASE_PATH / "VoxCeleb2",
@@ -106,9 +106,9 @@ if __name__ == "__main__":
 
 ### **Part 2: Setting Up for Analysis**
 
-After you run your batch jobs, you will have two output directories (e.g., `/hpc_results/mcf_outputs` and `/hpc_results/seamless_outputs`). The script below is the tool you will use to analyze those results. It reads your `batch_manifest.csv`, finds the corresponding output files for each job, and calculates every metric you defined.
+After I run my batch jobs, I will have two output directories (e.g., `/hpc_results/mcf_outputs` and `/hpc_results/seamless_outputs`). The script below is the tool I will use to analyze those results. It reads my `batch_manifest.csv`, finds the corresponding output files for each job, and calculates every metric I defined.
 
-**This script is a template.** The actual metric calculations require large, pre-trained models. The code contains placeholder functions for these complex tasks. When you are on the HPC, you will install the necessary libraries (`speechbrain`, `deepface`, `bert-score`, etc.) and replace the placeholder comments with the actual model inference code.
+**This script is a template.** The actual metric calculations require large, pre-trained models. The code contains placeholder functions for these complex tasks. When I are on the HPC, I will install the necessary libraries (`speechbrain`, `deepface`, `bert-score`, etc.) and replace the placeholder comments with the actual model inference code.
 
 #### **File 2: `analyze_outputs.py`**
 
@@ -120,7 +120,7 @@ from pathlib import Path
 import random # For dummy data generation
 
 # --- Placeholder Functions for Complex Metrics ---
-# NOTE: These functions are templates. You will need to install the required libraries
+# NOTE: These functions are templates. I will need to install the required libraries
 # (e.g., speechbrain, deepface, bert-score, torch, etc.) on the HPC and
 # implement the actual model loading and inference logic.
 
@@ -183,8 +183,8 @@ def analyze_single_job(job_info, mcf_dir, seamless_dir):
     mcf_video_path = mcf_dir / f"{job_id}.mp4"
     seamless_video_path = seamless_dir / f"{job_id}.mp4"
     
-    # TODO: You will also need paths to the audio-only files and transcripts
-    # which should be saved during your batch processing.
+    # TODO: I will also need paths to the audio-only files and transcripts
+    # which should be saved during my batch processing.
     # For now, we'll assume they exist for the dummy functions.
     source_audio_path = source_path.with_suffix(".wav") 
     mcf_audio_path = mcf_dir / f"{job_id}.wav"

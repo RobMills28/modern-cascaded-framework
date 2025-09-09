@@ -1,9 +1,9 @@
 services:
   cosyvoice:
     build:
-      context: .. # The root of your "Magenta AI" project
+      context: .. # The root of theproject
       dockerfile: Docker/Dockerfile.cosyvoice # Path to the Dockerfile
-    platform: linux/arm64 # Explicitly build for and run on your Mac's architecture
+    platform: linux/arm64 # Explicitly build for and run on my Mac's architecture
     container_name: cosyvoice-container
     ports:
       - "8002:8000"

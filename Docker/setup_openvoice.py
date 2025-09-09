@@ -35,14 +35,14 @@ def check_pytorch_version():
     
     if major == 1 and minor >= 9:
         logger.warning(f"PyTorch {pytorch_version} might have compatibility issues with OpenVoice")
-        logger.warning("Consider downgrading to PyTorch 1.13.x if you encounter problems")
+        logger.warning("Consider downgrading to PyTorch 1.13.x if I encounter problems")
         return True
     elif major == 1 and minor < 9:
         logger.info(f"PyTorch {pytorch_version} should be compatible with OpenVoice")
         return True
     elif major > 1:
         logger.warning(f"PyTorch {pytorch_version} may not be compatible with OpenVoice")
-        logger.warning("Consider downgrading to PyTorch 1.13.x if you encounter problems")
+        logger.warning("Consider downgrading to PyTorch 1.13.x if I encounter problems")
         return True
     else:
         logger.error(f"PyTorch {pytorch_version} is likely not compatible with OpenVoice")

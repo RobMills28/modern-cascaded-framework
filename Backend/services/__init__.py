@@ -17,15 +17,15 @@ __all__ = [
     'cleanup_file',
     # 'require_model', # Removed
     'performance_logger'
-    # Add other classes/functions from your services modules that you want to be easily importable
+    # Add other classes/functions from my services modules that I want to be easily importable
     # e.g., from .cascaded_backend import CascadedBackend
     # from .translation_strategy import TranslationManager
     # from .video_routes import handle_video_processing
     # ... etc.
-    # It's good practice to list all public interfaces of your 'services' package here.
+    # It's good practice to list all public interfaces of my 'services' package here.
 ]
 
-# For example, if you want to be able to do `from services import CascadedBackend`:
+# For example, if I want to be able to do `from services import CascadedBackend`:
 from .cascaded_backend import CascadedBackend
 from .translation_strategy import TranslationManager
 # ... add other important classes/functions ...

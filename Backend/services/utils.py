@@ -25,8 +25,8 @@ def cleanup_file(file_path: str) -> None:
         logger.error(f"Error cleaning up file {file_path}: {str(e)}")
 
 # The 'require_model' decorator is removed as its dependency 'ModelManager' has been deleted.
-# If you have other global models that need a similar decorator,
-# you would need a new mechanism to access and check them.
+# If I have other global models that need a similar decorator,
+# I would need a new mechanism to access and check them.
 # For now, since SeamlessM4T was the target, this decorator is removed.
 #
 # def require_model(f):
@@ -42,8 +42,8 @@ def cleanup_file(file_path: str) -> None:
 #         # if None in (processor, model, text_model, tokenizer):
 #         #     return jsonify({'error': 'Model not initialized properly'}), 503
 #
-#         # Placeholder if you need to re-implement for other models:
-#         # Check if your primary models (e.g., from CascadedBackend) are ready
+#         # Placeholder if I need to re-implement for other models:
+#         # Check if my primary models (e.g., from CascadedBackend) are ready
 #         # This would require passing the translation_manager or backend instance
 #         # or having another way to check their status.
 #         # For simplicity, this check is removed. If needed, it has to be re-thought.

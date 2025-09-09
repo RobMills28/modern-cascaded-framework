@@ -4,7 +4,7 @@ import { Input } from "./input";
 import { Link, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "./alert";
 
-// Update these paths according to your project structure
+// Update these paths according to my project structure
 import youtubeIcon from '../../assets/icons/youtube_social_squircle_red.png';
 import tiktokIcon from '../../assets/icons/TikTok_Icon_Black_Circle.png';
 

@@ -285,8 +285,8 @@ class VideoProcessor:
             # Step 4: Apply Lip-Sync or Combine Audio
             final_video_to_serve_path = None
             if apply_lip_sync_enabled:
-                current_phase_for_error = "Applying lip synchronization"
-                yield self._progress_event(60, "Applying lip synchronization...")
+                current_phase_for_error = "Applying lip synchronisation"
+                yield self._progress_event(60, "Applying lip synchronisation...")
                 
                 path_for_lip_synced_video = request_temp_dir / f"{request_id}_lip_synced_video.mp4"
                 

@@ -1,6 +1,6 @@
 nohup: ignoring input
 [2025-08-10 22:24:40,181] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
-/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: '/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: '/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev'If I don't plan on using image functionality from `torchvision.io`, I can ignore this warning. Otherwise, there might be something wrong with my environment. Did I have `libjpeg` or `libpng` installed before building `torchvision` from source?
   warn(
 2025-08-10 22:24:55,854 INFO training on multiple gpus, this gpu 0, rank 0, world_size 1
 2025-08-10 22:25:28,417 INFO [Rank 0] Checkpoint: save to checkpoint exp/greek_sft/init.pt
@@ -11,12 +11,12 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
-[rank0]:[W reducer.cpp:1389] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
-2025-08-10 22:25:42,979 WARNING get infinite grad_norm, check your code/data if it appears frequently
-/opt/conda/envs/pytorch/lib/python3.10/site-packages/torch/optim/lr_scheduler.py:143: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+[rank0]:[W reducer.cpp:1389] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If my model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if my model has flow control causing later iterations to have unused parameters. (function operator())
+2025-08-10 22:25:42,979 WARNING get infinite grad_norm, check my code/data if it appears frequently
+/opt/conda/envs/pytorch/lib/python3.10/site-packages/torch/optim/lr_scheduler.py:143: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, I should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
   warnings.warn("Detected call of `lr_scheduler.step()` before `optimizer.step()`. "
-2025-08-10 22:25:43,389 WARNING get infinite grad_norm, check your code/data if it appears frequently
-2025-08-10 22:25:46,002 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-10 22:25:43,389 WARNING get infinite grad_norm, check my code/data if it appears frequently
+2025-08-10 22:25:46,002 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-10 22:26:36,482 DEBUG TRAIN Batch 0/100 loss 3.830355 acc 0.201183 lr 0.00001000 grad_norm 7.991808 rank 0
 2025-08-10 22:27:31,466 DEBUG TRAIN Batch 0/200 loss 3.609026 acc 0.192982 lr 0.00001000 grad_norm 6.013335 rank 0
 2025-08-10 22:28:28,033 DEBUG TRAIN Batch 0/300 loss 3.257808 acc 0.335886 lr 0.00001000 grad_norm 4.093009 rank 0
@@ -197,7 +197,7 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 2025-08-10 23:48:10,718 DEBUG TRAIN Batch 4/100 loss 3.223273 acc 0.247046 lr 0.00001000 grad_norm 7.840384 rank 0
 2025-08-10 23:49:04,532 DEBUG TRAIN Batch 4/200 loss 3.052359 acc 0.274770 lr 0.00001000 grad_norm 6.683606 rank 0
-2025-08-10 23:49:55,847 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-10 23:49:55,847 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-10 23:50:02,757 DEBUG TRAIN Batch 4/300 loss 2.488947 acc 0.339175 lr 0.00001000 grad_norm 5.950484 rank 0
 2025-08-10 23:50:57,570 DEBUG TRAIN Batch 4/400 loss 2.762125 acc 0.320551 lr 0.00001000 grad_norm 5.928339 rank 0
 2025-08-10 23:51:55,875 DEBUG TRAIN Batch 4/500 loss 3.317787 acc 0.230134 lr 0.00001000 grad_norm 6.104966 rank 0
@@ -263,7 +263,7 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 2025-08-11 00:18:08,499 INFO Epoch 5 Step 9000 CV info lr 1e-05 0 rank loss 4.2819649482965465 acc 0.20885131090134382
 2025-08-11 00:18:11,273 INFO [Rank 0] Checkpoint: save to checkpoint exp/greek_sft/epoch_5_step_9000.pt
 2025-08-11 00:18:24,789 DEBUG TRAIN Batch 5/900 loss 2.540887 acc 0.375000 lr 0.00001000 grad_norm 12.470413 rank 0
-2025-08-11 00:18:59,552 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-11 00:18:59,552 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 00:19:21,728 DEBUG TRAIN Batch 5/1000 loss 2.210639 acc 0.414286 lr 0.00001000 grad_norm 9.809042 rank 0
 2025-08-11 00:20:16,329 DEBUG TRAIN Batch 5/1100 loss 2.214383 acc 0.382080 lr 0.00001000 grad_norm 8.855999 rank 0
 2025-08-11 00:21:13,316 DEBUG TRAIN Batch 5/1200 loss 2.013918 acc 0.462882 lr 0.00001000 grad_norm 9.441514 rank 0
@@ -317,7 +317,7 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 2025-08-11 00:42:32,245 INFO Epoch 6 Step 11000 CV info lr 1e-05 0 rank loss 4.688336400389671 acc 0.19479316343739628
 2025-08-11 00:42:35,040 INFO [Rank 0] Checkpoint: save to checkpoint exp/greek_sft/epoch_6_step_11000.pt
 2025-08-11 00:43:02,333 DEBUG TRAIN Batch 6/1300 loss 2.238451 acc 0.425080 lr 0.00001000 grad_norm 12.892270 rank 0
-2025-08-11 00:43:24,505 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-11 00:43:24,505 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 00:43:58,619 DEBUG TRAIN Batch 6/1400 loss 2.086451 acc 0.440045 lr 0.00001000 grad_norm 13.350807 rank 0
 2025-08-11 00:44:53,122 DEBUG TRAIN Batch 6/1500 loss 2.299208 acc 0.402010 lr 0.00001000 grad_norm 11.825614 rank 0
 2025-08-11 00:45:51,263 DEBUG TRAIN Batch 6/1600 loss 2.434312 acc 0.355533 lr 0.00001000 grad_norm 11.150972 rank 0
@@ -337,7 +337,7 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 2025-08-11 00:49:06,828 DEBUG TRAIN Batch 7/100 loss 1.553812 acc 0.574054 lr 0.00001000 grad_norm 16.807919 rank 0
-2025-08-11 00:49:14,017 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-11 00:49:14,017 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 00:49:59,606 DEBUG TRAIN Batch 7/200 loss 1.729433 acc 0.531085 lr 0.00001000 grad_norm 13.310579 rank 0
 2025-08-11 00:50:56,197 DEBUG TRAIN Batch 7/300 loss 1.641515 acc 0.549656 lr 0.00001000 grad_norm 13.400356 rank 0
 2025-08-11 00:51:49,649 DEBUG TRAIN Batch 7/400 loss 1.666853 acc 0.537190 lr 0.00001000 grad_norm 13.575511 rank 0
@@ -405,7 +405,7 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 2025-08-11 01:20:16,118 INFO Epoch 8 Step 14000 CV info lr 1e-05 0 rank loss 5.508328494071961 acc 0.17834180972725153
 2025-08-11 01:20:32,097 INFO [Rank 0] Checkpoint: save to checkpoint exp/greek_sft/epoch_8_step_14000.pt
 2025-08-11 01:20:33,162 DEBUG TRAIN Batch 8/1000 loss 1.575983 acc 0.561492 lr 0.00001000 grad_norm 16.027975 rank 0
-2025-08-11 01:21:01,317 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-11 01:21:01,317 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 01:21:29,714 DEBUG TRAIN Batch 8/1100 loss 1.792243 acc 0.539920 lr 0.00001000 grad_norm 17.578432 rank 0
 2025-08-11 01:22:26,691 DEBUG TRAIN Batch 8/1200 loss 1.632043 acc 0.564356 lr 0.00001000 grad_norm 16.210642 rank 0
 2025-08-11 01:23:21,251 DEBUG TRAIN Batch 8/1300 loss 1.478952 acc 0.605428 lr 0.00001000 grad_norm 14.255738 rank 0

@@ -1,6 +1,6 @@
 nohup: ignoring input
 [2025-08-11 07:30:46,281] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
-/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: '/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: '/opt/conda/envs/pytorch/lib/python3.10/site-packages/torchvision/image.so: undefined symbol: _ZN3c1017RegisterOperatorsD1Ev'If I don't plan on using image functionality from `torchvision.io`, I can ignore this warning. Otherwise, there might be something wrong with my environment. Did I have `libjpeg` or `libpng` installed before building `torchvision` from source?
   warn(
 2025-08-11 07:31:00,307 INFO training on multiple gpus, this gpu 0, rank 0, world_size 1
 2025-08-11 07:31:19,465 INFO [Rank 0] Checkpoint: save to checkpoint exp/greek_sft/init.pt
@@ -11,11 +11,11 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
-[rank0]:[W reducer.cpp:1389] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
-2025-08-11 07:31:37,716 WARNING get infinite grad_norm, check your code/data if it appears frequently
+[rank0]:[W reducer.cpp:1389] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If my model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if my model has flow control causing later iterations to have unused parameters. (function operator())
+2025-08-11 07:31:37,716 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 07:32:28,721 DEBUG TRAIN Batch 8/100 loss 1.007096 acc 0.719222 lr 0.00001000 grad_norm 17.416300 rank 0
 2025-08-11 07:33:22,044 DEBUG TRAIN Batch 8/200 loss 0.965834 acc 0.731441 lr 0.00001000 grad_norm 17.679173 rank 0
-2025-08-11 07:33:56,211 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-11 07:33:56,211 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 07:34:18,991 DEBUG TRAIN Batch 8/300 loss 1.010641 acc 0.723307 lr 0.00001000 grad_norm 16.475437 rank 0
 2025-08-11 07:35:12,740 DEBUG TRAIN Batch 8/400 loss 1.135595 acc 0.709677 lr 0.00001000 grad_norm 16.770626 rank 0
 2025-08-11 07:36:10,941 DEBUG TRAIN Batch 8/500 loss 1.086368 acc 0.701367 lr 0.00001000 grad_norm 15.168963 rank 0
@@ -75,7 +75,7 @@ Special tokens have been added in the vocabulary, make sure the associated word 
 2025-08-11 08:01:38,977 DEBUG TRAIN Batch 9/1000 loss 0.880014 acc 0.765306 lr 0.00001000 grad_norm 18.903170 rank 0
 2025-08-11 08:02:33,693 DEBUG TRAIN Batch 9/1100 loss 1.021930 acc 0.718172 lr 0.00001000 grad_norm 18.737366 rank 0
 2025-08-11 08:03:30,246 DEBUG TRAIN Batch 9/1200 loss 1.520558 acc 0.580709 lr 0.00001000 grad_norm 16.115343 rank 0
-2025-08-11 08:03:43,297 WARNING get infinite grad_norm, check your code/data if it appears frequently
+2025-08-11 08:03:43,297 WARNING get infinite grad_norm, check my code/data if it appears frequently
 2025-08-11 08:04:24,434 DEBUG TRAIN Batch 9/1300 loss 1.220238 acc 0.670374 lr 0.00001000 grad_norm 18.147491 rank 0
 2025-08-11 08:05:02,724 INFO Epoch 9 Step 16000 on_batch_end False CV rank 0
 Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.

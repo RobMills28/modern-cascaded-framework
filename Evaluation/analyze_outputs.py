@@ -455,7 +455,7 @@ def analyze_single_job(job_info: dict, mcf_dir: Path, seamless_dir: Path, analys
     seamless_audio_path = extract_audio(seamless_video_path, job_temp_dir)
 
     # --- Load Transcripts ---
-    # Defines the expected path for the JSON transcript files that your
+    # Defines the expected path for the JSON transcript files that my
     # batch processing pipeline should create alongside each video.
     mcf_transcript_path = mcf_dir / f"{job_id}_transcripts.json"
     seamless_transcript_path = seamless_dir / f"{job_id}_transcripts.json"
@@ -535,7 +535,7 @@ def main():
     logging.info("Loading all analysis models...")
     try:
         # Create MediaPipe FaceLandmarker options
-        base_options = python.BaseOptions(model_asset_path='face_landmarker.task') # YOU MUST DOWNLOAD THIS FILE
+        base_options = python.BaseOptions(model_asset_path='face_landmarker.task') # I MUST DOWNLOAD THIS FILE
         options = vision.FaceLandmarkerOptions(
             base_options=base_options,
             output_face_blendshapes=True,

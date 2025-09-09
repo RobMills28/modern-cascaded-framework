@@ -9,7 +9,7 @@ from .visual_speech_detector import VisualSpeechDetector
 
 logger = logging.getLogger(__name__)
 
-# This dictionary is based on the linguistic research you found.
+# This dictionary is based on the linguistic research I found.
 # It contains conservative, academically defensible factors for subtle speed adjustments.
 LANGUAGE_SPEED_FACTORS = {
     'eng': 1.0,     # English (baseline)

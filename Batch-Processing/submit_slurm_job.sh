@@ -21,14 +21,14 @@ echo "======================================================"
 # Create the log directory if it doesn't exist
 mkdir -p slurm_logs
 
-# Activate your Conda environment
+# Activate my Conda environment
 # This line is crucial for Slurm jobs
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate torch
 
 # --- Job Logic ---
 
-# Define the paths relative to where you submit the job from (your project root)
+# Define the paths relative to where I submit the job from (my project root)
 PROJECT_DIR=$(pwd)
 MANIFEST_FILE="$PROJECT_DIR/Batch-Processing/batch_manifest.csv"
 OUTPUT_DIR="$PROJECT_DIR/hpc_outputs/mcf_results"

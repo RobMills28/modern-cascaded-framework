@@ -1,4 +1,4 @@
-# Save this as diff2lip_loader.py in your Backend directory
+# Save this as diff2lip_loader.py in my Backend directory
 
 import io
 import os

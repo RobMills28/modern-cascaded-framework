@@ -117,6 +117,6 @@ if os.path.exists(standard_pickle):
                         json.dump({}, f)  # Empty object for others
 else:
     print(f"ERROR: Standard tagger pickle not found: {standard_pickle}")
-    print("Did you run nltk.download('averaged_perceptron_tagger') successfully?")
+    print("Did I run nltk.download('averaged_perceptron_tagger') successfully?")
 
-print("\nSetup complete. Try running your ESPnet test now.")
+print("\nSetup complete. Try running my ESPnet test now.")

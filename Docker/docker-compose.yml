@@ -5,7 +5,7 @@ services:
     build:
       context: ..
       # This uses the Dockerfile that bakes the models into the image,
-      # which we confirmed is the correct working pattern from your other branch.
+      # which we confirmed is the correct working pattern from my other branch.
       dockerfile: Docker/Dockerfile.cosyvoice
     platform: linux/amd64
     container_name: cosyvoice-api
@@ -18,13 +18,13 @@ services:
       retries: 3
 
     # CRITICALLY, there is NO volume mount for models.
-    # This was the key fix to prevent your local folder from causing the startup error.
+    # This was the key fix to prevent my local folder from causing the startup error.
     restart: unless-stopped
     networks:
       - app-network
 
   # --- VOICE SIMILARITY (DISABLED) ---
-  # This entire section is commented out for future work, as you requested.
+  # This entire section is commented out for future work, as I requested.
   #
   # voice-similarity:
   #   build:

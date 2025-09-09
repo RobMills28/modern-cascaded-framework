@@ -1772,7 +1772,7 @@ class AudioDiagnostics:
             mag = torch.abs(spec)
         
             # Analyze formant regions (approximately 500-3500 Hz)
-            formant_region = mag[:, 50:350]  # Adjust indices based on your sampling rate
+            formant_region = mag[:, 50:350]  # Adjust indices based on my sampling rate
             formant_strength = torch.mean(formant_region)
         
             # Normalize to 1-5 scale

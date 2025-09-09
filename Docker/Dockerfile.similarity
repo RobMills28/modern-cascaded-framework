@@ -18,7 +18,7 @@ WORKDIR /app
 
 # Install the necessary Python packages.
 # These are the standard dependencies for running a SpeechBrain ECAPA-TDNN model
-# (inferred from your 'spkrec-ecapa-voxceleb' folder) within a FastAPI service.
+# (inferred from my 'spkrec-ecapa-voxceleb' folder) within a FastAPI service.
 RUN pip install --no-cache-dir \
     "speechbrain==0.5.16" \
     "torch==1.13.1" \
@@ -29,8 +29,8 @@ RUN pip install --no-cache-dir \
     "pydub" \
     "soundfile"
 
-# Copy your API script into the container.
-# This assumes the script is in the Docker directory as shown in your screenshot.
+# Copy my API script into the container.
+# This assumes the script is in the Docker directory as shown in my screenshot.
 COPY ./Docker/similarity_api.py .
 COPY ./Backend/services/voice_similarity_analyser.py .
 

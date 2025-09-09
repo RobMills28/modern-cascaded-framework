@@ -24,11 +24,11 @@ export const useTranslation = () => {
 
   // Progress message handler with informative status updates
   const getProgressMessage = (progress) => {
-    if (progress < 20) return "Preparing your audio for translation...";
+    if (progress < 20) return "Preparing my audio for translation...";
     if (progress < 40) return "Analyzing speech patterns...";
     if (progress < 60) return "Converting to target language...";
     if (progress < 80) return "Generating natural speech...";
-    if (progress < 100) return "Finalizing your translation...";
+    if (progress < 100) return "Finalizing my translation...";
     return "Translation complete!";
   };
 

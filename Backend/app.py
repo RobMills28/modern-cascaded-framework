@@ -16,9 +16,9 @@ from werkzeug.utils import secure_filename
 
 
 # --- Warnings and Environment Configuration ---
-warnings.filterwarnings("ignore", category=FutureWarning, module="espnet2") # If you still have ESPnet code
+warnings.filterwarnings("ignore", category=FutureWarning, module="espnet2") # If I still have ESPnet code
 warnings.filterwarnings("ignore", message=".*torch.cuda.amp.autocast.*is deprecated.*", category=FutureWarning)
-warnings.filterwarnings("ignore", message=".*You are using `torch.load` with `weights_only=False`.*", category=FutureWarning)
+warnings.filterwarnings("ignore", message=".*I are using `torch.load` with `weights_only=False`.*", category=FutureWarning)
 warnings.filterwarnings("ignore", message=".*transformers.deepspeed module is deprecated.*", category=FutureWarning)
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false" # For Hugging Face tokenizers
@@ -39,7 +39,7 @@ def extract_audio_from_any_file(media_file_path: Path, output_wav_path: Path) ->
         'ffmpeg', '-y', '-i', str(media_file_path),
         '-vn',  # This flag strips any video, leaving only the audio.
         '-acodec', 'pcm_s16le',  # Standard, uncompressed WAV format.
-        '-ar', '16000',          # The sample rate your ML models expect.
+        '-ar', '16000',          # The sample rate my ML models expect.
         '-ac', '1',              # Mono audio.
         str(output_wav_path)
     ]
@@ -117,7 +117,7 @@ def initial_logging_setup():
         logging.getLogger(lib_name).setLevel(level)
         logging.debug(f"Initial Logging: Set log level for '{lib_name}' to {logging.getLevelName(level)}.")
 
-    logging.getLogger('services').setLevel(logging.DEBUG) # Your services modules
+    logging.getLogger('services').setLevel(logging.DEBUG) # my services modules
     logging.debug(f"Initial Logging: Set log level for parent 'services' logger to DEBUG.")
 
     logging.info("Global logging setup complete from app.py. Root effective level: %s. Console set to: %s.",
@@ -164,7 +164,7 @@ from services.translation_strategy import TranslationManager
 from services.cascaded_backend import CascadedBackend # This will be the CosyVoice API calling version
 logger.info("--- app.py: Core service module imports complete ---")
 
-# Optional ESPnet backend (if you still want to support it as an alternative)
+# Optional ESPnet backend (if I still want to support it as an alternative)
 try:
     from services.espnet_backend import ESPnetBackend
     ESPNET_AVAILABLE = True; logger.info("ESPnet backend components potentially available.")
@@ -245,7 +245,7 @@ def after_request_middleware(response: Response) -> Response:
 def central_error_handler(e: Exception):
     # Log the full traceback for any unhandled exception
     logger.error(f"Unhandled Exception: {request.method} {request.path}", exc_info=True)
-    # Use your custom ErrorHandler
+    # Use my custom ErrorHandler
     error_response, status_code = ErrorHandler.handle_error(e); return error_response, status_code
 
 
@@ -281,7 +281,7 @@ def translate_audio_route():
             original_temp_path = temp_dir_path / original_filename
             file.save(str(original_temp_path))
 
-            # 4. CRITICAL STEP: Always extract audio to a clean, standardized WAV file.
+            # 4. CRITICAL STEP: Always extract audio to a clean, standardised WAV file.
             # This makes the pipeline robust to any input file type (mp4, mov, mp3, etc.).
             processed_wav_path = temp_dir_path / "processed_for_pipeline.wav"
             extract_audio_from_any_file(original_temp_path, processed_wav_path)
@@ -494,7 +494,7 @@ signal.signal(signal.SIGINT, _graceful_shutdown_signal_handler)
 if __name__ == '__main__':
     try:
         logger.info("="*50);
-        logger.info("Starting Magenta AI Backend Main Application (app.py - Targeting CosyVoice API)")
+        logger.info("Starting Backend Main Application (app.py - Targeting CosyVoice API)")
         logger.info(f"Running with Python version: {sys.version.splitlines()[0]}")
         if not os.getenv('HUGGINGFACE_TOKEN'): 
             logger.warning("HUGGINGFACE_TOKEN environment variable not set. Some model downloads may fail.")

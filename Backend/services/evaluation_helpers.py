@@ -25,7 +25,7 @@ def get_speaker_model(device="cpu"):
     return _speaker_model
 
 def calculate_speaker_similarity(source_audio_path: Path, translated_audio_path: Path, device="cpu") -> float:
-    """Calculate speaker similarity using your existing function"""
+    """Calculate speaker similarity using my existing function"""
     logger.info(f"Calculating Speaker Similarity for {translated_audio_path.name}...")
     try:
         spkrec_model = get_speaker_model(device)
@@ -36,12 +36,12 @@ def calculate_speaker_similarity(source_audio_path: Path, translated_audio_path:
         return 0.0
 
 def calculate_acoustic_features(audio_path: Path) -> dict:
-    """Extract acoustic features using your existing function"""
+    """Extract acoustic features using my existing function"""
     logger.info(f"Calculating Acoustic Features for {audio_path.name}...")
     try:
         y, sr = librosa.load(str(audio_path), sr=16000)
         
-        # Your existing acoustic feature extraction
+        # my existing acoustic feature extraction
         f0, _, _ = librosa.pyin(y, fmin=librosa.note_to_hz('C2'), fmax=librosa.note_to_hz('C7'))
         f0_mean = np.nanmean(f0) if np.any(f0) else 0.0
         f0_std = np.nanstd(f0) if np.any(f0) else 0.0
@@ -73,7 +73,7 @@ def calculate_acoustic_features(audio_path: Path) -> dict:
 def get_audio_emotion(audio_path: Path) -> str:
     """
     Analyze emotion from audio. This is a placeholder implementation.
-    You could integrate with emotion recognition models here.
+    I could integrate with emotion recognition models here.
     """
     try:
         # Load audio and calculate basic emotional indicators
@@ -83,7 +83,7 @@ def get_audio_emotion(audio_path: Path) -> str:
             return "neutral"
         
         # Simple heuristic based on acoustic features
-        # This is a placeholder - you could use more sophisticated models
+        # This is a placeholder - I could use more sophisticated models
         
         # Calculate energy and pitch variation as emotion indicators
         rms = librosa.feature.rms(y=y)[0]
@@ -111,7 +111,7 @@ def get_audio_emotion(audio_path: Path) -> str:
         return "neutral"
 
 def get_visual_emotion(video_path: Path, temp_dir: Path) -> str:
-    """Extract visual emotion using your existing function"""
+    """Extract visual emotion using my existing function"""
     logger.info(f"Classifying visual emotion for {video_path.name}...")
     try:
         cap = cv2.VideoCapture(str(video_path))

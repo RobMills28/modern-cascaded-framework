@@ -482,7 +482,7 @@ class SpectralAnalyzer:
                     if band_content.numel() == 0:
                         continue
 
-                    # Keep your original detailed metrics
+                    # Keep my original detailed metrics
                     band_data[band_name] = {
                         'mean_energy': float(torch.mean(band_content).item()),
                         'peak_energy': float(torch.max(band_content).item()),

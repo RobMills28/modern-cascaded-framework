@@ -144,7 +144,7 @@ const TranslateTool = () => {
                   </div>
                   <div className="mt-4">
                     <p className="text-sm font-medium text-fuchsia-800">
-                      {file ? file.name : "Drop your audio file here"}
+                      {file ? file.name : "Drop my audio file here"}
                     </p>
                     <p className="text-xs text-fuchsia-600 mt-1">
                       {file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : "or click to browse"}

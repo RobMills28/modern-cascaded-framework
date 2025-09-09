@@ -32,8 +32,8 @@ app = FastAPI(title="CosyVoice API v3 (Multi-Model)", description="API for TTS w
 loaded_models: Dict[str, CosyVoice2] = {}
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-# Define paths for your models inside the Docker container
-# IMPORTANT: These paths must match where you put them in your Dockerfile
+# Define paths for my models inside the Docker container
+# IMPORTANT: These paths must match where I put them in my Dockerfile
 MODEL_PATHS = {
     "default": "/app/models/CosyVoice2-0.5B",  # For ja, ko, zh, etc.
     "greek": "/app/models/CosyVoice-Greek"         # For the new Greek model

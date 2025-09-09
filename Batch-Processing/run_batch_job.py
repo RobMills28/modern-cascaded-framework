@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 # --- THIS IS THE ROBUST PATH CORRECTION ---
 # It ensures that no matter where this script is run from on the HPC,
-# it can always find your custom 'services' modules inside the 'Backend' directory.
+# it can always find my custom 'services' modules inside the 'Backend' directory.
 try:
     project_root = Path(__file__).resolve().parent.parent
     backend_services_path = project_root / 'Backend'
@@ -53,7 +53,7 @@ def process_single_video(video_path_str: str, output_dir: Path, target_lang: str
 
         # 2. Process the input video to get an audio tensor
         # NOTE: For this to work, the full video file must be accessible.
-        # This assumes your HPC nodes can access the main file storage.
+        # This assumes my HPC nodes can access the main file storage.
         audio_tensor = audio_processor.process_audio(str(video_path))
         
         # 3. Run the full translation pipeline

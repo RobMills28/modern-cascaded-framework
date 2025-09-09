@@ -242,7 +242,7 @@ def getkvs():
 
 def log(*args, level=INFO):
     """
-    Write the sequence of args, with no separators, to the console and output files (if you've configured an output file).
+    Write the sequence of args, with no separators, to the console and output files (if I've configured an output file).
     """
     get_current().log(*args, level=level)
 
@@ -277,7 +277,7 @@ def set_comm(comm):
 def get_dir():
     """
     Get directory that log files are being written to.
-    will be None if there is no output directory (i.e., if you didn't call start)
+    will be None if there is no output directory (i.e., if I didn't call start)
     """
     return get_current().get_dir()
 
@@ -327,7 +327,7 @@ def get_current():
 
 class Logger(object):
     DEFAULT = None  # A logger with no output files. (See right below class definition)
-    # So that you can still log to the terminal without setting up any output files
+    # So that I can still log to the terminal without setting up any output files
     CURRENT = None  # Current logger being used by the free functions above
 
     def __init__(self, dir, output_formats, comm=None):

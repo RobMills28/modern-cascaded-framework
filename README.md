@@ -114,7 +114,7 @@ npm install
 npm start
 ```
 
-4. Open `http://localhost:3000` in your web browser
+4. Open `http://localhost:3000` in my web browser
 
 ## 📁 Project Structure
 

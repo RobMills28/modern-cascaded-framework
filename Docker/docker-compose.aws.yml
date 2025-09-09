@@ -7,7 +7,7 @@ services:
         # Build for GPU on AMD64 architecture for AWS instances
         TARGETPLATFORM: linux/amd64
         BUILD_TARGET: gpu
-        CUDA_VERSION: 12.1 # Or match your AWS instance's CUDA version
+        CUDA_VERSION: 12.1 # Or match my AWS instance's CUDA version
     platform: linux/amd64 # Standard platform for most cloud VMs
     container_name: cosyvoice-container-aws
     ports:
