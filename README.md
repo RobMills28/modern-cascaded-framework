@@ -77,10 +77,15 @@ npm start
 
 The frontend application will now be accessible at http://localhost:3000.
 
-📄 Licence
-This project is licensed under the MIT License. The AI models used (Whisper, NLLB, CosyVoice 2, Wav2Lip) are subject to their own individual licences. This implementation is intended for academic and research purposes only.
+📄 Licence and Permissions
+
+All code within this repository is the intellectual property of the author, Robert Mills, developed as part of a Master's thesis at the University of Nottingham.
+This code is not released under an open-source license. All rights are reserved.
+Usage, distribution, modification, or commercial use of this code is strictly prohibited without the express written permission of the author. For all academic, research, or commercial licensing enquiries, please contact the author directly.
+The underlying AI models used within this project (Whisper, NLLB, CosyVoice 2, Wav2Lip) are subject to their own individual licences.
 
 👨‍💻 Author
+
 Robert Mills - GitHub
 
 
