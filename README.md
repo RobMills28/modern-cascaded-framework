@@ -76,8 +76,10 @@ Start the development server:
 npm start
 
 The frontend application will now be accessible at http://localhost:3000.
+
 📄 Licence
 This project is licensed under the MIT License. The AI models used (Whisper, NLLB, CosyVoice 2, Wav2Lip) are subject to their own individual licences. This implementation is intended for academic and research purposes only.
+
 👨‍💻 Author
 Robert Mills - GitHub
 
